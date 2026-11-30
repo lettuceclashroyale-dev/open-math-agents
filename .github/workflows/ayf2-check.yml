@@ -1,0 +1,39 @@
+name: AYF2 categorical proof
+on:
+  push:
+    branches: [ayf2/category-lemmas]
+    paths: ["ayf2/**", ".github/workflows/ayf2-check.yml"]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean toolchain manager
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Resolve pinned dependencies
+        working-directory: ayf2
+        run: lake update
+      - name: Download selected Mathlib modules
+        working-directory: ayf2
+        run: lake exe cache get Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order Mathlib.CategoryTheory.Linear.Basic
+      - name: Verify categorical theorem and report axioms
+        working-directory: ayf2
+        run: |
+          set -o pipefail
+          lake env lean AYF2.lean 2>&1 | tee proof-check.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AYF2-proof-check
+          path: |
+            ayf2/AYF2.lean
+            ayf2/lean-toolchain
+            ayf2/lakefile.toml
+            ayf2/lake-manifest.json
+            ayf2/proof-check.log
