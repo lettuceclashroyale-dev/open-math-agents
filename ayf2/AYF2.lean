@@ -124,7 +124,6 @@ noncomputable section
 open CategoryTheory
 open scoped CStarAlgebra
 
-universe v u
 
 namespace AYF2.Analytic
 
@@ -184,7 +183,9 @@ instance linear : Linear ℂ C where
     adjoint (f - g) = adjoint f - adjoint g := by
   have neg (h : X ⟶ Y) : adjoint (-h) = -adjoint h := by
     have he := CStarCategory.adjoint_add h (-h)
-    rw [add_neg_cancel, adjoint_zero] at he
+    rw [add_neg_cancel] at he
+    change adjoint 0 = adjoint h + adjoint (-h) at he
+    rw [adjoint_zero] at he
     exact eq_neg_of_add_eq_zero_right he.symm
   simpa only [sub_eq_add_neg, neg] using CStarCategory.adjoint_add f (-g)
 
@@ -193,14 +194,20 @@ instance linear : Linear ℂ C where
     by_cases hg : g = 0
     · simpa only [hg, norm_zero] using norm_nonneg (adjoint (0 : P ⟶ Q))
     · have hn : 0 < ‖g‖ := norm_pos_iff.mpr hg
-      exact (mul_le_mul_left hn).mp <|
-        (CStarCategory.norm_sq g).symm.trans_le (CStarCategory.norm_comp_le g (adjoint g))
+      exact le_of_mul_le_mul_left
+        ((CStarCategory.norm_sq g).symm.trans_le (CStarCategory.norm_comp_le g (adjoint g))) hn
   exact le_antisymm (by simpa only [CStarCategory.adjoint_adjoint] using lower (adjoint f))
     (lower f)
 
+instance endNormedAddCommGroup (X : C) : NormedAddCommGroup (End X) :=
+  inferInstanceAs (NormedAddCommGroup (X ⟶ X))
+
+instance endNormedSpace (X : C) : NormedSpace ℂ (End X) :=
+  inferInstanceAs (NormedSpace ℂ (X ⟶ X))
+
 instance endNormedRing (X : C) : NormedRing (End X) where
   __ := (inferInstance : Ring (End X))
-  __ := (inferInstance : NormedAddCommGroup (X ⟶ X))
+  __ := endNormedAddCommGroup X
   dist_eq := dist_eq_norm_neg_add
   norm_mul_le f g := by
     change ‖g ≫ f‖ ≤ ‖f‖ * ‖g‖

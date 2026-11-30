@@ -16,12 +16,26 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
           sh /tmp/elan-init.sh -y --no-modify-path --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache/restore@v4
+        id: cache
+        with:
+          path: |
+            ~/.elan
+            ayf2/.lake/packages
+          key: ayf2-mathlib-0df444a-lean4331
       - name: Resolve pinned dependencies
         working-directory: ayf2
         run: lake update
       - name: Download selected Mathlib modules
         working-directory: ayf2
         run: lake exe cache get Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order Mathlib.CategoryTheory.Linear.Basic
+      - uses: actions/cache/save@v4
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            ~/.elan
+            ayf2/.lake/packages
+          key: ayf2-mathlib-0df444a-lean4331
       - name: Verify categorical theorem and report axioms
         working-directory: ayf2
         run: |
