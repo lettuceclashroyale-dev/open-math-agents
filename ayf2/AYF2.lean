@@ -2,18 +2,6 @@ import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 import Mathlib.CategoryTheory.Linear.Basic
 
 
-/-
-Fritz--Westerbaan, arXiv:1907.04714v2, Lemma 3.2 and Corollary 3.3.
-
-This file verifies the typed categorical deduction from the explicitly listed
-standard C*-category facts. It does not construct the analytic C*-category
-structure or derive these facts from Banach enrichment and the C*-identity.
-In the intended interpretation, Contractive f means norm f <= 1, and le is
-the usual positive order on each endomorphism C*-algebra. Objects X and Y
-are arbitrary and are never identified.
-
-Tested with Lean 4.33.1. Only Lean's standard library is needed.
--/
 import Std
 
 universe u v
@@ -21,7 +9,7 @@ universe u v
 namespace AYF2
 
 /-- The elementary categorical, order, and contraction facts used in the proof.
-The analytic interpretation of this interface is a separate obligation. -/
+Its analytic realization is constructed by `AYF2.Analytic.facts` below. -/
 structure CStarCategoryFacts (Obj : Type u) where
   Hom : Obj → Obj → Type v
   comp : {X Y Z : Obj} → Hom Y Z → Hom X Y → Hom X Z
@@ -174,6 +162,10 @@ instance linear : Linear ℂ C where
   smul_comp _ _ _ := CStarCategory.smul_comp
   comp_smul _ _ _ f r g := CStarCategory.comp_smul r f g
 
+@[simp] theorem adjoint_comp {X Y Z : C} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    adjoint (f ≫ g) = adjoint g ≫ adjoint f :=
+  CStarCategory.adjoint_comp f g
+
 @[simp] theorem adjoint_zero {X Y : C} : adjoint (0 : X ⟶ Y) = 0 := by
   apply add_left_cancel (a := adjoint (0 : X ⟶ Y))
   simpa only [zero_add, add_zero] using
@@ -260,7 +252,7 @@ theorem sandwich_mono {X Y : C} (f : X ⟶ Y) (s t : End Y) (h : s ≤ t) :
   convert hp using 1
   change f ≫ t ≫ adjoint f - f ≫ s ≫ adjoint f =
     (f ≫ g) ≫ adjoint (f ≫ g)
-  rw [CStarCategory.adjoint_comp]
+  rw [adjoint_comp]
   rw [← Preadditive.comp_sub, ← Preadditive.sub_comp]
   change f ≫ (t - s) ≫ adjoint f = _
   rw [hg]
@@ -324,5 +316,3 @@ theorem corollary_3_3 {X Y : C} (u : X ≅ Y)
 
 end AYF2.Analytic
 
-#print axioms AYF2.Analytic.lemma_3_2
-#print axioms AYF2.Analytic.corollary_3_3

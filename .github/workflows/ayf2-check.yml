@@ -40,13 +40,17 @@ jobs:
         working-directory: ayf2
         run: |
           set -o pipefail
-          lake env lean AYF2.lean 2>&1 | tee proof-check.log
+          lake build AYF2
+          lake env lean Audit.lean 2>&1 | tee proof-check.log
+          python3 check_axioms.py proof-check.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: AYF2-proof-check
           path: |
             ayf2/AYF2.lean
+            ayf2/Audit.lean
+            ayf2/check_axioms.py
             ayf2/lean-toolchain
             ayf2/lakefile.toml
             ayf2/lake-manifest.json

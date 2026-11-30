@@ -1,5 +1,6 @@
 name = "ayf2"
 version = "0.1.0"
+defaultTargets = ["AYF2"]
 
 [[require]]
 name = "mathlib"
