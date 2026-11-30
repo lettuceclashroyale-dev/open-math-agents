@@ -165,12 +165,12 @@ variable {C} [CStarCategory C]
 abbrev adjoint {X Y : C} (f : X ⟶ Y) : Y ⟶ X := CStarCategory.adjoint f
 
 instance preadditive : Preadditive C where
-  homGroup X Y := inferInstance
+  homGroup X Y := (inferInstance : AddCommGroup (X ⟶ Y))
   add_comp _ _ _ := CStarCategory.add_comp
   comp_add _ _ _ := CStarCategory.comp_add
 
 instance linear : Linear ℂ C where
-  homModule X Y := inferInstance
+  homModule X Y := (inferInstance : Module ℂ (X ⟶ Y))
   smul_comp _ _ _ := CStarCategory.smul_comp
   comp_smul _ _ _ f r g := CStarCategory.comp_smul r f g
 
@@ -237,6 +237,12 @@ instance endCStarAlgebra (X : C) : CStarAlgebra (End X) where
   __ := endStarModule X
   __ := endCStarRing X
   __ := (inferInstance : CompleteSpace (X ⟶ X))
+
+instance endPartialOrder (X : C) : PartialOrder (End X) :=
+  CStarAlgebra.spectralOrder (End X)
+
+instance endStarOrderedRing (X : C) : StarOrderedRing (End X) :=
+  CStarAlgebra.spectralOrderedRing (End X)
 
 /-- Cross-object adjoint products are positive in their source endomorphism algebra. -/
 theorem adjoint_product_nonneg {X Y : C} (f : X ⟶ Y) :
@@ -307,13 +313,13 @@ def facts : AYF2.CStarCategoryFacts C where
 theorem lemma_3_2 {X Y : C} (a : X ⟶ Y) (b : Y ⟶ X)
     (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) (hab : b ≫ a = 𝟙 Y) :
     b ≫ adjoint b = 𝟙 Y ∧ a = adjoint b :=
-  AYF2.lemma_3_2 (facts (C := C)) a b ha hb hab
+  AYF2.lemma_3_2 (facts (C := C)) (X := X) (Y := Y) a b ha hb hab
 
 /-- Fritz--Westerbaan Corollary 3.3 for arbitrary C*-categories. -/
 theorem corollary_3_3 {X Y : C} (u : X ≅ Y)
     (hu : ‖u.hom‖ ≤ 1) (hi : ‖u.inv‖ ≤ 1) :
     u.hom ≫ adjoint u.hom = 𝟙 X ∧ adjoint u.hom ≫ u.hom = 𝟙 Y :=
-  AYF2.corollary_3_3 (facts (C := C)) u.hom u.inv hu hi
+  AYF2.corollary_3_3 (facts (C := C)) (X := X) (Y := Y) u.hom u.inv hu hi
     u.inv_hom_id u.hom_inv_id
 
 end AYF2.Analytic
